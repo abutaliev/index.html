@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Химиялық және цифрлық қауіпсіздік — Оқу-әдістемелік портал (5-кіші топ)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .ghs-diamond { transform: rotate(45deg); }
+    .ghs-diamond svg { transform: rotate(-45deg); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111827 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900">Химиялық және цифрлық қауіпсіздік</h1>
+        <p class="text-xs text-slate-500">5-кіші топ • Студенттік оқу нұсқаулығы және веб-квест</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-passport" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+          АКТ пәніне сәйкестігі
+        </button>
+        <button id="btn-reset" class="px-3 py-1.5 rounded-md text-xs font-medium bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-300 transition">
+          Қайта бастау
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+
+    <!-- Progress & Navigation Card -->
+    <section class="no-print bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Қауіпсіздік бойынша 5 кезеңдік тапсырма</h2>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+            Әр бөлімді оқып, бақылау тапсырмасын орындаңыз. Бес кезең аяқталғаннан кейін қорытынды есепті ашу коды беріледі.
+          </p>
+        </div>
+        <div class="min-w-[220px] bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span class="text-slate-600">Орындалу барысы</span>
+            <span id="progress-label" class="text-teal-700">0 / 5 бөлім</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="key-preview" class="mt-2 text-xs text-slate-500 font-mono">
+            Код: <span class="text-slate-800 font-semibold" id="key-digits">_ _ _ _ _</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Tabs -->
+      <div id="module-tabs" class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+    </section>
+
+    <!-- Active Stage Container -->
+    <section id="stage-container" class="bg-white border border-slate-200 rounded-xl p-5 sm:p-7 shadow-sm"></section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+      <span>«Химия» мамандығы • АКТ пәні бойынша жобалық жұмыс</span>
+      <span>2026 ж.</span>
+    </div>
+  </footer>
+
+  <!-- Passport Modal -->
+  <div id="passport-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base font-bold text-slate-900">5-кіші топ • АКТ силлабусына сәйкестік</h3>
+        <button id="close-passport" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+          <p class="font-semibold text-slate-900 mb-1.5">Қамтылатын АКТ тақырыптары:</p>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-600">
+            <li><strong>1-тақырып:</strong> АКТ стандарттары (веб-стандарттар, ISO/IEC 27001, GHS халықаралық таңбалау жүйесі)</li>
+            <li><strong>8-тақырып:</strong> Электрондық үкімет (eGov.kz, ЭЦҚ, 103 және шұғыл қызметтермен өзара әрекет)</li>
+            <li><strong>10-тақырып:</strong> Ақпараттық қауіпсіздік (құпия сөз саясаты, 3-2-1 резервтік көшіру, Kryptel/AES шифрлау)</li>
+          </ul>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+          <p class="font-semibold text-slate-900 mb-1.5">Оқу нәтижелері (ОН):</p>
+          <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-600">
+            <li><strong>ОН1:</strong> Цифрлық сервистер мен стандарттарды негіздеу, дереккөздерді рәсімдеу</li>
+            <li><strong>ОН2:</strong> Веб-технологиялар арқылы интерактивті ресурс әзірлеу және жариялау</li>
+            <li><strong>ОН4:</strong> Ақпараттық қауіпсіздік пен деректерді шифрлауды қолдану</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg text-sm font-medium shadow-lg border transition-all"></div>
+
+  <script>
+    const STATE_KEY = 'chem_digital_safety_light_v1';
+
+    const modules = [
+      { id: 1, short: '1. Зертхана', title: '1-бөлім. Химиялық зертханадағы қауіпсіздік техникасы' },
+      { id: 2, short: '2. GHS белгілері', title: '2-бөлім. Химиялық қауіп белгілері (GHS жүйесі)' },
+      { id: 3, short: '3. Алғашқы көмек', title: '3-бөлім. Химиялық күйіктер мен улану кезіндегі алғашқы көмек' },
+      { id: 4, short: '4. Деректерді қорғау', title: '4-бөлім. Зерттеу нәтижелерін цифрлық қорғау' },
+      { id: 5, short: '5. Тұрмыстық химия', title: '5-бөлім. Қауіпсіз тұрмыстық химия' },
+      { id: 6, short: 'Қорытынды есеп', title: 'Шифрланған қорытынды есеп (Kryptel / AES)' }
+    ];
+
+    const ghsItems = [
+      {
+        id: 'flammable',
+        name: 'Тұтанғыш заттар',
+        desc: 'Ашық оттан, ұшқыннан және қыздыру көздерінен алыс сақталады (мысалы: этанол, ацетон).',
+        svg: '<path d="M50 18 C50 18 68 38 68 55 C68 67 60 76 50 76 C40 76 32 67 32 55 C32 45 40 35 43 30 C44 38 48 40 50 35 C52 29 50 18 50 18 Z" fill="#111827"/><path d="M50 48 C50 48 58 56 58 63 C58 68 54 72 50 72 C46 72 42 68 42 63 C42 57 50 48 50 48 Z" fill="#ffffff"/>'
+      },
+      {
+        id: 'corrosive',
+        name: 'Күйдіргіш (коррозиялық) заттар',
+        desc: 'Теріні, көзді және металл беттерді күйдіреді (мысалы: H₂SO₄, NaOH). Қолғап пен көзілдірік міндетті.',
+        svg: '<rect x="24" y="26" width="16" height="8" rx="2" transform="rotate(-20 32 30)" fill="#111827"/><rect x="58" y="26" width="16" height="8" rx="2" transform="rotate(20 66 30)" fill="#111827"/><circle cx="35" cy="46" r="2.5" fill="#111827"/><circle cx="62" cy="46" r="2.5" fill="#111827"/><rect x="22" y="58" width="22" height="8" rx="1" fill="#111827"/><path d="M54 58 L76 58 L76 66 L54 66 Z" fill="#111827"/>'
+      },
+      {
+        id: 'toxic',
+        name: 'Улы (токсикалық) заттар',
+        desc: 'Тыныс алу, тері немесе ауыз арқылы түссе өмірге қауіп төндіреді (мысалы: метанол, цианидтер).',
+        svg: '<circle cx="50" cy="40" r="14" fill="#111827"/><circle cx="44" cy="39" r="3" fill="#fff"/><circle cx="56" cy="39" r="3" fill="#fff"/><path d="M32 66 L68 52 M32 52 L68 66" stroke="#111827" stroke-width="5" stroke-linecap="round"/>'
+      },
+      {
+        id: 'oxidizer',
+        name: 'Тотықтырғыш заттар',
+        desc: 'Оттегі бөліп, басқа заттардың жануын күшейтеді (мысалы: KMnO₄, конц. H₂O₂).',
+        svg: '<circle cx="50" cy="56" r="13" fill="none" stroke="#111827" stroke-width="5"/><path d="M50 20 C50 20 60 31 60 39 C60 44 56 47 50 47 C44 47 40 44 40 39 C40 31 50 20 50 20 Z" fill="#111827"/>'
+      }
+    ];
+
+    let state = {
+      activeTab: 1,
+      completed: [],
+      ppeChecked: [],
+      ghsSelected: null,
+      ghsMatched: [],
+      householdMix: ['bleach', 'acid'],
+      reportUnlocked: false
+    };
+
+    try {
+      const saved = localStorage.getItem(STATE_KEY);
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg, ok = true) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `no-print fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg text-sm font-medium shadow-lg border ${
+        ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'
+      }`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function completeStage(id) {
+      if (!state.completed.includes(id)) {
+        state.completed.push(id);
+        saveState();
+        showToast(`${id}-бөлім сәтті орындалды.`);
+      }
+      render();
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('module-tabs');
+      container.innerHTML = modules.map(m => {
+        const done = state.completed.includes(m.id);
+        const active = state.activeTab === m.id;
+        return `
+          <button data-tab="${m.id}" class="text-left px-3 py-2 rounded-lg border text-xs font-medium transition flex items-center justify-between gap-1.5 ${
+            active
+              ? 'bg-teal-50 border-teal-600 text-teal-900 font-semibold'
+              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+          }">
+            <span class="truncate">${m.short}</span>
+            <span class="text-[11px] font-semibold ${done ? 'text-emerald-700' : 'text-slate-400'}">
+              ${done ? 'Орындалды' : (m.id === 6 && state.completed.length < 5 ? 'Жабық' : '')}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = Number(btn.dataset.tab);
+          saveState();
+          render();
+        });
+      });
+
+      const count = state.completed.filter(x => x <= 5).length;
+      document.getElementById('progress-label').textContent = `${count} / 5 бөлім`;
+      document.getElementById('progress-bar').style.width = `${(count / 5) * 100}%`;
+
+      const letters = ['C', 'H', 'E', 'M', 'S'].map((ch, idx) => state.completed.includes(idx + 1) ? ch : '_');
+      document.getElementById('key-digits').textContent = letters.join(' ');
+    }
+
+    function renderStage() {
+      const box = document.getElementById('stage-container');
+      const tab = state.activeTab;
+
+      if (tab === 1) {
+        const ppeList = [
+          { id: 'coat', label: 'Мақта-мата зертханалық халат (түймеленген)' },
+          { id: 'goggles', label: 'Қорғаныш көзілдірігі (көзді шашыраудан сақтау)' },
+          { id: 'gloves', label: 'Нитрилді немесе резеңке қолғап' },
+          { id: 'hood', label: 'Тартпа шкафтың (вытяжка) қосылуын тексеру' }
+        ];
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="border-b border-slate-200 pb-3">
+              <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide">Зертханалық қауіпсіздік</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${modules[0].title}</h3>
+              <p class="text-sm text-slate-600 mt-1">Реактивтермен жұмыс бастамас бұрын жеке қорғаныс құралдарын (ЖҚҚ) тексеріп, қауіпсіздік ережесін меңгеріңіз.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2.5">
+                <h4 class="font-semibold text-slate-900 text-sm">Міндетті ЖҚҚ тексеру парағы (барлығын белгілеңіз):</h4>
+                <div class="space-y-2">
+                  ${ppeList.map(item => `
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-md bg-white border border-slate-200 cursor-pointer hover:border-teal-400">
+                      <input type="checkbox" data-ppe="${item.id}" ${state.ppeChecked.includes(item.id) ? 'checked' : ''} class="w-4 h-4 accent-teal-600">
+                      <span class="text-sm text-slate-700">${item.label}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2.5">
+                <h4 class="font-semibold text-slate-900 text-sm">Негізгі қадамдық ережелер:</h4>
+                <ul class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+                  <li>Концентрлі қышқылды сұйылту кезінде <strong>қышқылды суға</strong> абайлап құяды (керісінше емес).</li>
+                  <li>Реактивтің иісін анықтау үшін ыдысты бетке тақамай, қолмен желпіп иіскейді.</li>
+                  <li>Ұшқыш және улы заттармен тек <strong>тартпа шкаф</strong> ішінде жұмыс істейді.</li>
+                  <li>Қалдық реактивтерді раковинаға төгуге болмайды — арнайы залалсыздандыру ыдысына жиналады.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-teal-50/50 border border-teal-200 rounded-lg p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">Бақылау сұрағы: Күкірт қышқылын (H₂SO₄) сұйылтудың дұрыс реті қандай?</p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button data-q1="wrong" class="p-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-left text-sm text-slate-800">А) Суды концентрлі қышқылға құю</button>
+                <button data-q1="correct" class="p-3 rounded-lg border border-slate-300 bg-white hover:border-teal-600 text-left text-sm text-slate-800">Б) Қышқылды суға жіңішке ағынмен араластыра отырып құю</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        box.querySelectorAll('input[data-ppe]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const id = cb.dataset.ppe;
+            if (cb.checked && !state.ppeChecked.includes(id)) state.ppeChecked.push(id);
+            if (!cb.checked) state.ppeChecked = state.ppeChecked.filter(x => x !== id);
+            saveState();
+          });
+        });
+
+        box.querySelectorAll('button[data-q1]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.ppeChecked.length < 4) {
+              showToast('Алдымен ЖҚҚ тексеру парағындағы 4 тармақты белгілеңіз.', false);
+              return;
+            }
+            if (btn.dataset.q1 === 'correct') {
+              completeStage(1);
+            } else {
+              showToast('Қате. Суды қышқылға құйса, қызудан сұйықтық шашырайды.', false);
+            }
+          });
+        });
+      }
+
+      else if (tab === 2) {
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="border-b border-slate-200 pb-3">
+              <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide">1-тақырып • АКТ және халықаралық стандарттар</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${modules[1].title}</h3>
+              <p class="text-sm text-slate-600 mt-1">Алдымен жоғарыдағы пиктограмманы таңдаңыз, содан кейін төмендегі сәйкес сипаттаманы басыңыз.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              ${ghsItems.map(g => {
+                const matched = state.ghsMatched.includes(g.id);
+                const selected = state.ghsSelected === g.id;
+                return `
+                  <button data-ghs-icon="${g.id}" ${matched ? 'disabled' : ''} class="p-4 rounded-lg border flex flex-col items-center gap-3 transition ${
+                    matched ? 'bg-emerald-50 border-emerald-300 opacity-70' :
+                    selected ? 'bg-teal-50 border-teal-600 ring-2 ring-teal-500/30' :
+                    'bg-slate-50 border-slate-200 hover:border-slate-400'
+                  }">
+                    <div class="w-16 h-16 bg-white border-4 border-red-600 ghs-diamond flex items-center justify-center shadow-sm">
+                      <svg viewBox="0 0 100 100" class="w-12 h-12">${g.svg}</svg>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-800">${matched ? g.name : 'Белгіні таңдау'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${[...ghsItems].reverse().map(g => {
+                const matched = state.ghsMatched.includes(g.id);
+                return `
+                  <button data-ghs-desc="${g.id}" ${matched ? 'disabled' : ''} class="p-4 rounded-lg border text-left transition ${
+                    matched ? 'bg-emerald-50 border-emerald-300 text-emerald-900' :
+                    'bg-white border-slate-200 hover:border-teal-500 text-slate-800'
+                  }">
+                    <div class="font-semibold text-sm mb-1">${g.name}</div>
+                    <div class="text-xs text-slate-600">${g.desc}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        box.querySelectorAll('button[data-ghs-icon]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.ghsSelected = btn.dataset.ghsIcon;
+            renderStage();
+          });
+        });
+
+        box.querySelectorAll('button[data-ghs-desc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state.ghsSelected) {
+              showToast('Алдымен қызыл ромб белгілерінің бірін таңдаңыз.', false);
+              return;
+            }
+            if (state.ghsSelected === btn.dataset.ghsDesc) {
+              state.ghsMatched.push(state.ghsSelected);
+              state.ghsSelected = null;
+              saveState();
+              if (state.ghsMatched.length === ghsItems.length) {
+                completeStage(2);
+              } else {
+                showToast('Дұрыс сәйкестендірілді.');
+                renderStage();
+              }
+            } else {
+              showToast('Сәйкес келмеді. Қайта тексеріңіз.', false);
+            }
+          });
+        });
+      }
+
+      else if (tab === 3) {
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="border-b border-slate-200 pb-3">
+              <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide">Төтенше жағдай алгоритмі</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${modules[2].title}</h3>
+              <p class="text-sm text-slate-600 mt-1">Химиялық жарақат кезіндегі шұғыл әрекеттер реті және 103 / eGov Mobile байланысы.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800">Қышқыл күйігі</span>
+                <ol class="text-xs sm:text-sm text-slate-700 list-decimal list-inside space-y-1.5 mt-2">
+                  <li>Теріні 15–20 минут ағынды суық сумен жуу.</li>
+                  <li>2%-дық ас содасы (NaHCO₃) ерітіндісімен бейтараптау.</li>
+                  <li>Стерильді дәке салу, <strong>103</strong> нөміріне хабарласу.</li>
+                </ol>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Сілті күйігі</span>
+                <ol class="text-xs sm:text-sm text-slate-700 list-decimal list-inside space-y-1.5 mt-2">
+                  <li>Теріні 15–20 минут ағынды сумен мұқият жуу.</li>
+                  <li>1–2%-дық бор немесе сірке қышқылы ерітіндісімен өңдеу.</li>
+                  <li>Май жақпау, дәрігерге жүгіну.</li>
+                </ol>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 text-sky-800">Бу мен газдан улану</span>
+                <ol class="text-xs sm:text-sm text-slate-700 list-decimal list-inside space-y-1.5 mt-2">
+                  <li>Зардап шегушіні дереу таза ауаға шығару.</li>
+                  <li>Қысып тұрған киімін босату, тыныштық сақтау.</li>
+                  <li>eGov Mobile / 103 арқылы жедел жәрдем шақыру.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="bg-teal-50/50 border border-teal-200 rounded-lg p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">Бақылау сұрағы: Теріге сілті (NaOH) тигенде сумен жуғаннан кейін немен бейтараптайды?</p>
+              <div class="grid sm:grid-cols-3 gap-2.5">
+                <button data-q3="wrong1" class="p-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-left text-sm text-slate-800">А) Ас содасы ерітіндісімен</button>
+                <button data-q3="correct" class="p-3 rounded-lg border border-slate-300 bg-white hover:border-teal-600 text-left text-sm text-slate-800">Б) Әлсіз (1–2%) бор немесе сірке қышқылымен</button>
+                <button data-q3="wrong2" class="p-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-left text-sm text-slate-800">В) Май жағып таңу</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        box.querySelectorAll('button[data-q3]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.q3 === 'correct') completeStage(3);
+            else showToast('Қате. Сілтіні әлсіз қышқыл ерітіндісімен бейтараптайды.', false);
+          });
+        });
+      }
+
+      else if (tab === 4) {
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="border-b border-slate-200 pb-3">
+              <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide">8 және 10-тақырыптар • eGov.kz &amp; Ақпараттық қауіпсіздік</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${modules[3].title}</h3>
+              <p class="text-sm text-slate-600 mt-1">Зертханалық эксперимент деректерін жоғалтпау, сақтық көшірме жасау және шифрлау тәртібі.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2">
+                <h4 class="font-semibold text-slate-900 text-sm">3-2-1 резервтік көшіру және шифрлау:</h4>
+                <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                  <li><strong>3 көшірме:</strong> Негізгі файл және 2 сақтық көшірме.</li>
+                  <li><strong>2 түрлі тасымалдағыш:</strong> Компьютер дискісі және сыртқы тасымалдағыш.</li>
+                  <li><strong>1 бұлттық көшірме:</strong> Бөлек бұлттық қоймада сақтау (Google Drive / OneDrive).</li>
+                  <li><strong>Kryptel (.edc):</strong> Зерттеу есептерін AES-256 стандартымен пароль арқылы шифрлау.</li>
+                  <li><strong>eGov.kz және ЭЦҚ:</strong> Ресми ғылыми анықтамалар мен өтінімдерді ЭЦҚ арқылы растау.</li>
+                </ul>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+                <h4 class="font-semibold text-slate-900 text-sm">Құпия сөз беріктігін тексеру:</h4>
+                <input id="pwd-input" type="text" placeholder="Мысалы: ChemLab#2026!" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-teal-600" />
+                <div id="pwd-status" class="text-xs text-slate-600">Кемінде 10 таңба, бас/кіші әріп, сан және арнайы белгі болуы керек.</div>
+              </div>
+            </div>
+
+            <div class="bg-teal-50/50 border border-teal-200 rounded-lg p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">Бақылау сұрағы: Резервтік көшірудің «3-2-1» ережесіндегі «1» саны нені білдіреді?</p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button data-q4="correct" class="p-3 rounded-lg border border-slate-300 bg-white hover:border-teal-600 text-left text-sm text-slate-800">А) Кемінде 1 көшірмені бұлттық қоймада немесе бөлек орында сақтау</button>
+                <button data-q4="wrong" class="p-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-left text-sm text-slate-800">Б) Барлық файлды тек 1 флеш-дискіде сақтау</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const pwdInput = document.getElementById('pwd-input');
+        const pwdStatus = document.getElementById('pwd-status');
+        pwdInput.addEventListener('input', () => {
+          const v = pwdInput.value;
+          const strong = v.length >= 10 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v);
+          if (!v) {
+            pwdStatus.textContent = 'Кемінде 10 таңба, бас/кіші әріп, сан және арнайы белгі болуы керек.';
+            pwdStatus.className = 'text-xs text-slate-600';
+          } else if (strong) {
+            pwdStatus.textContent = 'Сенімді құпия сөз (AES-256 шифрлауға жарамды).';
+            pwdStatus.className = 'text-xs text-emerald-700 font-semibold';
+          } else {
+            pwdStatus.textContent = 'Әлсіз құпия сөз: ұзындығы кемінде 10, бас әріп, сан және арнайы таңба қосыңыз.';
+            pwdStatus.className = 'text-xs text-amber-700';
+          }
+        });
+
+        box.querySelectorAll('button[data-q4]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.q4 === 'correct') completeStage(4);
+            else showToast('Қате. «1» — бөлек географиялық орындағы (бұлттағы) көшірме.', false);
+          });
+        });
+      }
+
+      else if (tab === 5) {
+        const pairs = {
+          'bleach+acid': { ok: false, text: 'ҚАУІПТІ: Ағартқыш (NaClO) пен қышқыл қосылғанда улы хлор газы (Cl₂) бөлінеді.' },
+          'bleach+ammonia': { ok: false, text: 'ҚАУІПТІ: Ағартқыш пен аммиак әрекеттескенде тыныс алу жолдарын зақымдайтын хлораминдер түзіледі.' },
+          'vinegar+soda': { ok: true, text: 'Ескерту: Бейтараптану реакциясы жүріп, CO₂ газы бөлінеді, тазалағыш қасиеті жоғалады.' },
+          'water+soap': { ok: true, text: 'Қауіпсіз: Күнделікті тұрмыстық жууға жарамды ерітінді.' }
+        };
+        const a = state.householdMix[0], b = state.householdMix[1];
+        const res = pairs[`${a}+${b}`] || pairs[`${b}+${a}`] || { ok: true, text: 'Тұрмыстық химиялық заттарды нұсқаулықсыз араластырмаған жөн.' };
+
+        box.innerHTML = `
+          <div class="space-y-5">
+            <div class="border-b border-slate-200 pb-3">
+              <p class="text-xs font-semibold text-teal-700 uppercase tracking-wide">Тұрмыстық химия</p>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">${modules[4].title}</h3>
+              <p class="text-sm text-slate-600 mt-1">Тұрмыстық химиялық заттарды сақтау, қолдану және кәдеге жарату ережелері.</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-3">
+              <h4 class="font-semibold text-slate-900 text-sm">Қоспалардың үйлесімділігін тексеру:</h4>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <select id="mix-a" class="p-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-800">
+                  <option value="bleach" ${a==='bleach'?'selected':''}>Хлорлы ағартқыш (Белизна / NaClO)</option>
+                  <option value="vinegar" ${a==='vinegar'?'selected':''}>Сірке қышқылы</option>
+                  <option value="water" ${a==='water'?'selected':''}>Жылы су</option>
+                </select>
+                <select id="mix-b" class="p-2.5 rounded-lg bg-white border border-slate-300 text-sm text-slate-800">
+                  <option value="acid" ${b==='acid'?'selected':''}>Қышқылды тазалағыш (HCl)</option>
+                  <option value="ammonia" ${b==='ammonia'?'selected':''}>Аммиак (мүсәтір спирті)</option>
+                  <option value="soda" ${b==='soda'?'selected':''}>Ас содасы</option>
+                  <option value="soap" ${b==='soap'?'selected':''}>Сұйық сабын</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-lg text-sm font-medium border ${res.ok ? 'bg-white text-slate-700 border-slate-200' : 'bg-rose-50 text-rose-800 border-rose-300'}">
+                ${res.text}
+              </div>
+            </div>
+
+            <div class="bg-teal-50/50 border border-teal-200 rounded-lg p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">Бақылау сұрағы: Мерзімі өткен батареялар мен химиялық аэрозольдерді қалай жою керек?</p>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <button data-q5="wrong" class="p-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-left text-sm text-slate-800">А) Кәдімгі тұрмыстық қоқысқа тастау немесе өртеу</button>
+                <button data-q5="correct" class="p-3 rounded-lg border border-slate-300 bg-white hover:border-teal-600 text-left text-sm text-slate-800">Б) Арнайы қауіпті қалдықтарды қабылдау пункттеріне тапсыру</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('mix-a').addEventListener('change', e => {
+          state.householdMix[0] = e.target.value;
+          saveState();
+          renderStage();
+        });
+        document.getElementById('mix-b').addEventListener('change', e => {
+          state.householdMix[1] = e.target.value;
+          saveState();
+          renderStage();
+        });
+        box.querySelectorAll('button[data-q5]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.q5 === 'correct') completeStage(5);
+            else showToast('Қате. Аэрозольдер мен батареялар арнайы кәдеге жаратылады.', false);
+          });
+        });
+      }
+
+      else if (tab === 6) {
+        const allDone = [1, 2, 3, 4, 5].every(id => state.completed.includes(id));
+        if (!allDone) {
+          box.innerHTML = `
+            <div class="text-center py-8 space-y-3">
+              <h3 class="text-lg font-bold text-slate-900">Қорытынды есеп шифрланған</h3>
+              <p class="text-sm text-slate-600 max-w-md mx-auto">
+                Есепті ашу үшін 1–5 бөлімдердің барлығын орындап, жоғарғы панельдегі 5 әріптен тұратын кодты жинаңыз.
+              </p>
+              <button id="go-next-pending" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium transition">
+                Аяқталмаған бөлімге өту
+              </button>
+            </div>
+          `;
+          document.getElementById('go-next-pending').addEventListener('click', () => {
+            const next = [1, 2, 3, 4, 5].find(id => !state.completed.includes(id)) || 1;
+            state.activeTab = next;
+            render();
+          });
+        } else if (!state.reportUnlocked) {
+          box.innerHTML = `
+            <div class="max-w-md mx-auto py-6 space-y-4 text-center">
+              <h3 class="text-lg font-bold text-slate-900">Барлық 5 бөлім орындалды</h3>
+              <p class="text-sm text-slate-600">Қорытынды есепті шифрдан шығару үшін жиналған кодты енгізіңіз: <code class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-900 font-mono">CHEMS</code></p>
+              <div class="flex gap-2">
+                <input id="unlock-input" type="text" placeholder="CHEMS" class="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono uppercase text-center" />
+                <button id="btn-unlock" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm">Ашу</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-unlock').addEventListener('click', () => {
+            const val = document.getElementById('unlock-input').value.trim().toUpperCase();
+            if (val === 'CHEMS') {
+              state.reportUnlocked = true;
+              state.completed.push(6);
+              saveState();
+              showToast('Есеп сәтті ашылды.');
+              render();
+            } else {
+              showToast('Код дұрыс емес. «CHEMS» деп енгізіңіз.', false);
+            }
+          });
+        } else {
+          box.innerHTML = `
+            <div class="space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                  <span class="text-xs font-semibold text-emerald-700">Kryptel / AES-256 шифрдан шығарылды</span>
+                  <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">Химиялық және цифрлық қауіпсіздік бойынша қорытынды есеп</h3>
+                </div>
+                <button id="btn-print" class="no-print px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium">
+                  Басып шығару / PDF
+                </button>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-700">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                  <p class="font-semibold text-slate-900 mb-1">Химиялық қауіпсіздік бөлімі:</p>
+                  <p>Зертханалық ЖҚҚ тексеру парағы, GHS халықаралық таңбалау белгілері, қышқыл/сілті күйігіне алғашқы көмек алгоритмі және тұрмыстық химия ережелері толық орындалды.</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                  <p class="font-semibold text-slate-900 mb-1">Цифрлық қауіпсіздік бөлімі:</p>
+                  <p>3-2-1 резервтік көшіру ережесі, күрделі құпия сөз саясаты, eGov.kz / ЭЦҚ стандарттары және Kryptel (.edc) шифрлау моделі сәтті тексерілді.</p>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-print').addEventListener('click', () => window.print());
+        }
+      }
+    }
+
+    function render() {
+      renderTabs();
+      renderStage();
+    }
+
+    document.getElementById('btn-passport').addEventListener('click', () => {
+      document.getElementById('passport-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-passport').addEventListener('click', () => {
+      document.getElementById('passport-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state = { activeTab: 1, completed: [], ppeChecked: [], ghsSelected: null, ghsMatched: [], householdMix: ['bleach', 'acid'], reportUnlocked: false };
+      saveState();
+      render();
+      showToast('Прогресс қалпына келтірілді.');
+    });
+
+    render();
+  </script>
+</body>
+</html>
